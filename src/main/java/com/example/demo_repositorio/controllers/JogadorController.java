@@ -1,6 +1,8 @@
 package com.example.demo_repositorio.controllers;
 
-import com.example.demo_repositorio.models.Jogador;
+import com.example.demo_repositorio.dtos.JogadorRequestDTO; //com o dto, se fizer uma alteração em jogador, não vai afetar o controller
+import com.example.demo_repositorio.models.Jogador; //controller não pode ter acesso às entidades
+import com.example.demo_repositorio.dtos.JogadorResponseDTO;
 import com.example.demo_repositorio.services.JogadorService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,12 +20,12 @@ public class JogadorController {
        this.jogadorService = jogadorService;
    }
 
-    public Jogador createJogador(@RequestBody Jogador jogador) { //indica que é para pegar no corpo
-        return jogadorService.createJogador(jogador.getNome(), jogador.getSobrenome());
+    public JogadorResponseDTO createJogador(@RequestBody JogadorRequestDTO jogador) { //indica que é para pegar no corpo
+        return jogadorService.createJogador(jogador);
     }
 
     @GetMapping
-    public List<Jogador> getAllJogadores(){
+    public List<JogadorResponseDTO> getAllJogadores(){
         return jogadorService.getAllJogadores();
     }
 }

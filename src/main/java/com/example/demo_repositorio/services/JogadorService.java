@@ -1,5 +1,8 @@
 package com.example.demo_repositorio.services;
 
+import com.example.demo_repositorio.dtos.JogadorRequestDTO;
+import com.example.demo_repositorio.dtos.JogadorResponseDTO;
+import com.example.demo_repositorio.mappers.JogadorMapper;
 import com.example.demo_repositorio.models.Jogador;
 import com.example.demo_repositorio.repositories.JogadorRepository;
 import org.springframework.stereotype.Service;
@@ -8,22 +11,27 @@ import java.util.List;
 
 @Service //indica para o spring que é um componente do tipo Service
 public class JogadorService {
-    private JogadorRepository jogadorRepository; //atributo
+    private JogadorRepository jogadorRepository;
+    private JogadorMapper jogadorMapper;
 
-    public JogadorService(JogadorRepository jogadorRepository){
+    public JogadorService(
+            JogadorRepository jogadorRepository,
+            JogadorMapper jogadorMapper
+    ) {
         this.jogadorRepository = jogadorRepository;
+        this.jogadorMapper = jogadorMapper;
     }
 
-    public Jogador createJogador(String nome, String sobrenome){
-        Jogador novoJogador = new Jogador(); //preciso instanciar para criar um novo jogador
-        novoJogador.setNome(nome);
-        novoJogador.setSobrenome(sobrenome);
+    public JogadorResponseDTO createJogador(JogadorRequestDTO jogadorRequestDTO) {
+        Jogador novoJogador = new Jogador();
+        novoJogador.setNome(jogadorRequestDTO.nome());
+        novoJogador.setSobrenome(jogadorRequestDTO.sobrenome());
         novoJogador.setClube("Criciúma");
-        jogadorRepository.save(novoJogador); //tem que ser antes do return, porque depois o metodo não executa mais nada
-        return novoJogador;
+        jogadorRepository.save(novoJogador);
+        return jogadorMapper.toDto(novoJogador);
     }
 
-    public List<Jogador> getAllJogadores(){
-       return jogadorRepository.findAll();//buscar todos os jogadores, ele já entende que são jogadores e trata-se de um metodo nativo do spring
+    public List<JogadorResponseDTO> getAllJogadores() {
+        return jogadorRepository.findAll().stream().map(jogadorMapper::toDto).toList();
     }
 }
